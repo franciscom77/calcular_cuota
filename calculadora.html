@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora de Préstamos</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 400px;
+      margin: auto;
+      padding: 20px;
+      background: #f4f4f4;
+    }
+    h2 {
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px;
+      width: 100%;
+      background-color: #0066cc;
+      color: white;
+      border: none;
+      font-size: 16px;
+    }
+    .result {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Calculadora de Préstamos</h2>
+
+<label>Monto del préstamo ($):
+  <input type="number" id="monto" required>
+</label>
+
+<label>Plazo (meses):
+  <input type="number" id="plazo" required>
+</label>
+
+<label>Destino del préstamo:
+  <select id="destino">
+    <option>Gastos personales</option>
+    <option>Microempresa</option>
+    <option>Mejora de vivienda</option>
+    <option>Agropecuario</option>
+  </select>
+</label>
+
+<button onclick="calcularPrestamo()">Calcular</button>
+
+<div class="result" id="resultado"></div>
+
+<script>
+function obtenerTasa(monto) {
+  if (monto >= 200 && monto <= 1000) return 0.53;
+  if (monto >= 1001 && monto <= 2000) return 0.45;
+  if (monto >= 2001 && monto <= 4380) return 0.43;
+  if (monto > 4380 && monto <= 8760) return 0.40;
+  if (monto > 8760 && monto <= 14965) return 0.30;
+  return null; // fuera de rango
+}
+
+function calcularPrestamo() {
+  const monto = parseFloat(document.getElementById('monto').value);
+  const plazo = parseInt(document.getElementById('plazo').value);
+  const resultado = document.getElementById('resultado');
+
+  const tasaAnual = obtenerTasa(monto);
+
+  if (!tasaAnual) {
+    resultado.innerHTML = "Monto fuera de rango permitido.";
+    return;
+  }
+
+  const tasaMensual = tasaAnual / 12;
+
+  const cuota = (monto * tasaMensual) / (1 - Math.pow(1 + tasaMensual, -plazo));
+  const total = cuota * plazo;
+
+  resultado.innerHTML = `
+    Cuota mensual: $${cuota.toFixed(2)}<br>
+    Total a pagar: $${total.toFixed(2)}
+  `;
+}
+</script>
+
+</body>
+</html>
